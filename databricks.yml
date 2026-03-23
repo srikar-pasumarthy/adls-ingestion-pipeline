@@ -1,0 +1,48 @@
+bundle:
+  name: adls_ingestion_pipeline
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for pipeline output
+  schema:
+    description: Schema for pipeline output tables
+  adls_path:
+    description: "ADLS path to source flat files (abfss://container@account.dfs.core.windows.net/path)"
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://fevm-srikar-workspace.cloud.databricks.com
+      profile: fe-vm-srikar-workspace
+    variables:
+      catalog: srikar_workspace_catalog
+      schema: ${workspace.current_user.short_name}
+      adls_path: "abfss://landing@<your-storage-account>.dfs.core.windows.net/orders"
+
+  staging:
+    mode: development
+    workspace:
+      host: https://fevm-srikar-workspace.cloud.databricks.com
+      profile: fe-vm-srikar-workspace
+    variables:
+      catalog: srikar_workspace_catalog
+      schema: staging
+      adls_path: "abfss://landing@<your-storage-account>.dfs.core.windows.net/orders"
+
+  prod:
+    mode: production
+    workspace:
+      host: https://fevm-srikar-workspace.cloud.databricks.com
+      profile: fe-vm-srikar-workspace
+    variables:
+      catalog: srikar_workspace_catalog
+      schema: production
+      adls_path: "abfss://production@<your-storage-account>.dfs.core.windows.net/orders"
+    permissions:
+      - user_name: srikar.pasumarthy@databricks.com
+        level: CAN_MANAGE

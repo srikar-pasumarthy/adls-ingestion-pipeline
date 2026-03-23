@@ -1,0 +1,22 @@
+resources:
+  pipelines:
+    adls_ingestion_etl:
+      name: "[${bundle.target}] ADLS Ingestion Pipeline"
+      catalog: ${var.catalog}
+      target: ${var.schema}
+      serverless: true
+      channel: current
+      photon: true
+      continuous: false
+
+      libraries:
+        - glob:
+            include: ../src/*.py
+
+      configuration:
+        adls_path: ${var.adls_path}
+        schema_location_base: "/Volumes/${var.catalog}/${var.schema}/pipeline_metadata/schemas"
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: "users"
